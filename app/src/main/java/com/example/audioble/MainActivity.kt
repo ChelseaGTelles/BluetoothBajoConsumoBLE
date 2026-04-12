@@ -72,19 +72,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Método técnico real para interactuar con la API (documentación)
+    // Conexión con el stack nativo de LE Audio de Android
     private fun setupLeAudioProxy(adapter: BluetoothAdapter?) {
+        // Solicitamos control del hardware mediante un Proxy asíncrono
         adapter?.getProfileProxy(this, object : BluetoothProfile.ServiceListener {
+            // Callback que se ejecuta cuando el sistema otorga el acceso
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                // Validamos que el perfil sea estrictamente de nueva generación
                 if (profile == BluetoothProfile.LE_AUDIO) {
+                    // Guardamos la instancia para manejar LC3 o emitir Auracast
                     bluetoothLeAudio = proxy as BluetoothLeAudio
                 }
             }
-
+            // Callback en caso de apagar el Bluetooth o perder la conexión
             override fun onServiceDisconnected(profile: Int) {
+                // Liberamos recursos para prevenir fugas de memoria (Memory Leaks)
                 bluetoothLeAudio = null
             }
-        }, BluetoothProfile.LE_AUDIO)
+        }, BluetoothProfile.LE_AUDIO) // <-- Bandera exclusiva requerida (API 33+)
     }
 }
 
